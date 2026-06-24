@@ -1,0 +1,67 @@
+<!doctype html>
+
+<title>VERSUS - {{ p_user }}'s Profile</title>
+
+<h1>👤 User Profile: {{ p_user }}</h1>
+
+{% if current_user and current_user != p_user %}
+  {% if already_following %}
+    <p><b>✔️ Already Following This User</b></p>
+  {% else %}
+    <form action="/follow/{{ p_uid }}" method="POST">
+      <input type="submit" value="➕ Follow User" />
+    </form>
+  {% endif %}
+{% endif %}
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for message in messages %}
+      <p style="color: blue;">{{ message }}</p>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<p><strong>Bio:</strong> {{ bio }}</p>
+
+<h3>📊 Tournament Statistics</h3>
+<ul>
+  <li>Total Prediction Points: {{ points }}</li>
+  <li>Total Predictions Placed: {{ preds }}</li>
+  <li>Brackets Hosted: {{ hosted }}</li>
+</ul>
+
+<h3>👥 Social Network</h3>
+<table border="1" cellpadding="4">
+  <tr>
+    <th>Followers ({{ followers|length }})</th>
+    <th>Following ({{ following|length }})</th>
+  </tr>
+  <tr valign="top">
+    <td>
+      <ul>
+      {% for f in followers %}
+        <li><a href="/profile/{{ f }}">{{ f }}</a></li>
+      {% else %}
+        <li>0 followers</li>
+      {% endfor %}
+      </ul>
+    </td>
+    <td>
+      <ul>
+      {% for f in following %}
+        <li><a href="/profile/{{ f }}">{{ f }}</a></li>
+      {% else %}
+        <li>Following 0 users</li>
+      {% endfor %}
+      </ul>
+    </td>
+  </tr>
+</table>
+
+<br />
+<ul>
+  <li><a href="/">Home</a></li>
+  <li><a href="/leaderboard">Leaderboard</a></li>
+  <li><a href="/browse">Browse Brackets</a></li>
+</ul>

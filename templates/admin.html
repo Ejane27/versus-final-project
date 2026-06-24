@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VERSUS - Admin Console</title>
+</head>
+<body style="font-family: Arial, sans-serif; margin: 30px;">
+    <h1 style="color: #d9534f;">⚙️ Direct SQL Administration Console</h1>
+    <p><a href="/">Home</a></p>
+    
+    <form method="POST">
+        <label style="font-weight: bold;">Enter Arbitrary SQL Query:</label><br><br>
+        <textarea name="sql_query" rows="6" style="width:100%; font-family:monospace; font-size:14px; padding: 10px;" placeholder="SELECT * FROM Users;"></textarea><br><br>
+        <button type="submit" style="background-color:#d9534f; color:white; padding:10px 20px; border:none; font-weight:bold; border-radius:4px; cursor:pointer;">Execute Query ⚡</button>
+    </form>
+
+    {% if error %}
+        <h3 style="color:#d9534f;">❌ MySQL Error:</h3>
+        <p style="font-family:monospace; background-color:#f8d7da; color:#721c24; padding:12px; border-radius:4px; border: 1px solid #f5c6cb;">{{ error }}</p>
+    {% endif %}
+
+    {% if headers %}
+        <h3>📊 Execution Results Grid:</h3>
+        <table border="1" cellpadding="8" style="border-collapse:collapse; font-family:monospace; width: 100%; text-align: left;">
+            <thead>
+                <tr style="background-color:#eee;">
+                    {% for h in headers %} <th>{{ h }}</th> {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                    <tr>
+                        {% for cell in r %} <td>{{ cell }}</td> {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</body>
+</html>

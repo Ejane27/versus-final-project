@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Global Leaderboard</title>
+    <style>
+        table { border-collapse: collapse; width: 80%; margin: 20px auto; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: #f2f2f2; }
+        .highlight { background-color: #ffffcc; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h2 style="text-align: center;">🏆 Global Predictor Leaderboard</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Dense Rank</th>
+                <th>Percentile</th>
+                <th>Username</th>
+                <th>Correct Picks</th>
+                <th>Total Predictions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in leaderboard %}
+            <tr class="{% if row.user_id == current_user_id %}highlight{% endif %}">
+                <td>{{ row.rnk }}</td>
+                <td>{{ row.drnk }}</td>
+                <td>{{ (row.prnk * 100)|round(1) }}%</td>
+                <td>{{ row.username }}</td>
+                <td>{{ row.correct_picks }}</td>
+                <td>{{ row.total_predictions }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p style="text-align: center;"><a href="/">Back to Home</a></p>
+</body>
+</html>

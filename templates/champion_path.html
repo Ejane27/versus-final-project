@@ -1,0 +1,34 @@
+<!doctype html>
+
+<title>VERSUS - Road to Champion</title>
+
+<h1>🏆 Road to the Championship: {{ bracket[1] }}</h1>
+<p>This view traces the tournament structure using a Recursive CTE query backwards from the finals.</p>
+
+<table border="1" cellpadding="4">
+  <tr>
+    <th>Round</th>
+    <th>Slot</th>
+    <th>Matchup Match</th>
+    <th>Match Winner</th>
+  </tr>
+  {% for row in path %}
+  <tr>
+    <td>Round {{ row[0] }}</td>
+    <td>Slot {{ row[1] }}</td>
+    <td>{{ row[2] or 'TBD' }} vs {{ row[3] or 'TBD' }}</td>
+    <td><b>🏆 {{ row[4] or 'TBD' }}</b></td>
+  </tr>
+  {% else %}
+  <tr>
+    <td colspan="4">No path rows generated yet. Tournament may be empty.</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<br />
+<ul>
+  <li><a href="/bracket{{ bracket[0] }}">Back to Bracket Board</a></li>
+  <li><a href="/browse">Browse Brackets</a></li>
+  <li><a href="/">Home</a></li>
+</ul>

@@ -1,0 +1,136 @@
+<!doctype html>
+
+{% if message %}
+  <h2>{{message}}</h2>
+{% endif %}
+
+<title>{{bracket[1]}}</title>
+
+<h1>{{bracket[1]}}</h1>
+
+<p>
+  Host: {{bracket[5]}} |
+  Entrants: {{bracket[4]}} |
+  Status: <b>{{bracket[3]}}</b> |
+  <a href="/bracket/{{bracket[0]}}/champion_path">🔎 View Champion Path (Recursive CTE)</a>
+</p>
+
+{% if bracket[2] %}
+  <p>{{bracket[2]}}</p>
+{% endif %}
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div style="background-color: #e6f2ff; color: #004085; padding: 10px; margin-bottom: 15px; border-radius: 5px; font-weight: bold; border: 1px solid #b8daff;">
+      {% for message in messages %}
+        <p style="margin: 0;">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<h3>Matchups & Predictions</h3>
+
+{% if bracket[3] == 'predictions_open' %}
+<form action="/bracket/{{bracket[0]}}/predict" method="post">
+{% endif %}
+
+  <table border='1' cellpadding='4'>
+    <tr>
+      <th>Round</th>
+      <th>Slot</th>
+      <th>Entrant A</th>
+      <th>Votes A</th>
+      <th>Votes B</th>
+      <th>Entrant B</th>
+      <th>Winner</th>
+      {% if name %}
+        <th>My Prediction Selection</th>
+        <th>Cast Live Vote</th>
+      {% endif %}
+    </tr>
+    {% for m in matchups %}
+      <tr>
+        <td>{{m[1]}}</td>
+        <td>{{m[2]}}</td>
+        <td>{% if m[3] %}{{m[3]}}{% else %}(TBD){% endif %}</td>
+        <td>{{m[6]}}</td>
+        <td>{{m[7]}}</td>
+        <td>{% if m[4] %}{{m[4]}}{% else %}(TBD){% endif %}</td>
+        <td>{% if m[5] %}{{m[5]}}{% else %}-{% endif %}</td>
+        
+        {% if name %}
+          <td>
+            {% if bracket[3] == 'predictions_open' and m[3] and m[4] and not m[5] %}
+              <select name="matchup_predict_{{m[0]}}">
+                <option value="">-- Choose Winner --</option>
+                <option value="{{m[3]}}">{{m[3]}}</option>
+                <option value="{{m[4]}}">{{m[4]}}</option>
+              </select>
+            {% elif bracket[3] != 'predictions_open' or m[5] %}
+              <span style="color: #666; font-style: italic;">Locked (Voting Started)</span>
+            {% else %}
+              <span style="color: #999;">Waiting for parent match</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if m[1]|string == bracket[3]|replace('round_', '') and m[3] and m[4] and not m[5] %}
+              <button type="submit" form="form_vote_{{m[0]}}_a" style="background-color: #4CAF50; color: white; padding: 4px 8px; border: none; border-radius: 4px; cursor: pointer;">Vote {{m[3]}}</button>
+              <button type="submit" form="form_vote_{{m[0]}}_b" style="background-color: #2196F3; color: white; padding: 4px 8px; border: none; border-radius: 4px; cursor: pointer;">Vote {{m[4]}}</button>
+            {% elif m[5] %}
+              <span style="color: #777; font-style: italic;">Voting Closed</span>
+            {% else %}
+              <span style="color: #bbb;">Not Available</span>
+            {% endif %}
+          </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+  </table>
+
+  {% if name and bracket[3] == 'predictions_open' %}
+    <br />
+    <input type="submit" value="🔒 Save & Lock My Predictions Grid" />
+  {% endif %}
+
+{% if bracket[3] == 'predictions_open' %}
+</form>
+{% endif %}
+
+
+{% if name and bracket[3] != 'predictions_open' %}
+  {% for m in matchups %}
+    {% if m[1]|string == bracket[3]|replace('round_', '') and m[3] and m[4] and not m[5] %}
+      <form id="form_vote_{{m[0]}}_a" action="/vote/{{m[0]}}/a" method="post" style="display:none;"></form>
+      <form id="form_vote_{{m[0]}}_b" action="/vote/{{m[0]}}/b" method="post" style="display:none;"></form>
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+{% if name and name == bracket[5] and bracket[3] != 'completed' %}
+  <hr />
+  <h3>🛠️ Host Administration Panel</h3>
+  
+  {% if bracket[3] == 'predictions_open' %}
+    <p>As the host, once users have locked in their predictions, open the bracket to kick off Round 1 voting!</p>
+    <form action="/bracket/{{bracket[0]}}/open_voting" method="post">
+      <button type="submit" style="background-color: #28a745; color: white; padding: 10px 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">
+        🚀 Lock Predictions & Open Round 1 Voting
+      </button>
+    </form>
+  
+  {% else %}
+    <p>As the host, once all votes are placed for the current round, close it to calculate winners and advance the bracket.</p>
+    <form action="/bracket/{{bracket[0]}}/close_round" method="post">
+      <input type="submit" value="🏁 Close Current Round & Advance" onclick="return confirm('Are you sure you want to close this round? This will process scores and cannot be undone.');" />
+    </form>
+  {% endif %}
+
+{% endif %}
+
+<br />
+<ul>
+  <li><a href='/browse'>Browse brackets</a></li>
+  <li><a href='/'>Home</a></li>
+</ul>
